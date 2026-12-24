@@ -60,26 +60,26 @@ class Sidecar:
         self.p = subprocess.Popen(
             CMD, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env
         )
-        self.q = queue.Queue()
+        self.lines = {"out": queue.Queue(), "err": queue.Queue()}
         for tag, stream in (("out", self.p.stdout), ("err", self.p.stderr)):
-            threading.Thread(target=self._pump, args=(tag, stream), daemon=True).start()
+            threading.Thread(target=self._pump, args=(self.lines[tag], stream), daemon=True).start()
 
-    def _pump(self, tag, stream):
+    def _pump(self, lines, stream):
         for raw in iter(stream.readline, b""):
-            self.q.put((tag, raw))
-        self.q.put((tag, None))
+            lines.put(raw)
+        lines.put(None)
 
     def wait_for(self, tag, pred, timeout=60):
-        """Next line on `tag` matching pred (raw bytes), or None on timeout."""
+        """Next line on `tag` matching pred (raw bytes), or None on timeout or close."""
         end = time.time() + timeout
         while time.time() < end:
             try:
-                t, raw = self.q.get(timeout=max(0.1, end - time.time()))
+                raw = self.lines[tag].get(timeout=max(0.1, end - time.time()))
             except queue.Empty:
                 break
-            if raw is None:  # stream closed; the other one may still speak
-                continue
-            if t == tag and pred(raw):
+            if raw is None:
+                break
+            if pred(raw):
                 return raw
         return None
 
