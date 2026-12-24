@@ -609,7 +609,7 @@ local function render_result(res)
     }
   end
 
-  local path = vim.fn.expand("%:.")
+  local path = buf_relpath(bufnr) or ""
   local first = list[1]
   local suppressed = heuristics.should_suppress(state.cfg.heuristics, {
     bufnr = bufnr, start0 = first.start0, end0_excl = first.end0_excl, lines = first.lines,
@@ -881,10 +881,9 @@ local function send_request()
   local bufnr = vim.api.nvim_get_current_buf()
   local cur = vim.api.nvim_win_get_cursor(0)
   state.seq = state.seq + 1
-  local name = vim.fn.expand("%:.")
-  local path = name ~= "" and name or "untitled"
-  ensure_baseline(bufnr, buf_relpath(bufnr))
   local rp = buf_relpath(bufnr)
+  local path = rp or "untitled"
+  ensure_baseline(bufnr, rp)
   local adds = collect_additional_files(bufnr)
   local lint = collect_linter_errors(bufnr, rp)
   local fdh = collect_file_diff_histories(bufnr, rp)
