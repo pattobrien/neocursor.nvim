@@ -13,7 +13,7 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 LIVE=${1:-}
 MAC_CURSOR="$HOME/Library/Application Support/Cursor"
-IMAGE=${NC_TEST_IMAGE:-alpine:3.22}
+IMAGE=${NC_TEST_IMAGE:-alpine:3.25}
 
 # Built as positional params, not a string: "Application Support" has a space in
 # it, and an unquoted mount list splits on it.
