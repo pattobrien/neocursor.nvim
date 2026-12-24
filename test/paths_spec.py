@@ -11,6 +11,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -60,18 +61,22 @@ def env(**over):
     return mock.patch.dict(os.environ, base, clear=True)
 
 
+def fake_platform(name):
+    return mock.patch.object(cursor_paths, "sys", SimpleNamespace(platform=name))
+
+
 def as_mac():
-    return mock.patch.object(sys, "platform", "darwin")
+    return fake_platform("darwin")
 
 
 def as_linux():
-    return mock.patch.object(sys, "platform", "linux")
+    return fake_platform("linux")
 
 
 def as_windows():
     # only sys.platform is faked — os.name stays "posix" so pathlib keeps
     # building PosixPath, which is what this host can actually instantiate
-    return mock.patch.object(sys, "platform", "win32")
+    return fake_platform("win32")
 
 
 def case(title, platform_patch, env_patch, body):

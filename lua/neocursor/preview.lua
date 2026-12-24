@@ -17,7 +17,6 @@ local ns_pred = vim.api.nvim_create_namespace("neocursor_pred")
 local ns_float = vim.api.nvim_create_namespace("neocursor_float")
 local HL = "Comment"
 local G = ui.groups
-local HAS_INLINE = vim.fn.has("nvim-0.10") == 1
 local PAD = { "  " }
 
 ui.apply_hl(ui.normalize(nil))
@@ -92,7 +91,7 @@ function M.inline(bufnr, row0, col0, ghost)
   local opts = { hl_mode = "combine" }
   if first ~= "" then
     opts.virt_text = { { first, HL } }
-    opts.virt_text_pos = (HAS_INLINE and first:find("%c") == nil) and "inline" or "eol"
+    opts.virt_text_pos = first:find("%c") == nil and "inline" or "eol"
   end
   if #rest > 0 then
     opts.virt_lines = rest
