@@ -7,7 +7,7 @@ local M = {}
 local preview = require("neocursor.preview")
 local heuristics = require("neocursor.heuristics")
 local statusline = require("neocursor.statusline")
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 local state = {
   job = nil,
